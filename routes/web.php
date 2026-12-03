@@ -2,10 +2,15 @@
 
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PublicRegistrationController;
 use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\EnrollmentController;
+
+Route::get('/daftar', [PublicRegistrationController::class, 'create'])->name('register.create');
+Route::post('/daftar', [PublicRegistrationController::class, 'store'])->name('register.store');
+Route::get('/daftar/berhasil', [PublicRegistrationController::class, 'success'])->name('register.success');
 
 Route::resource('enrollments', EnrollmentController::class)
     ->only(['index', 'create', 'store']);
@@ -38,3 +43,10 @@ Route::post('/pendaftaran/preview', function (Request $request) {
         ->with('success', 'Form lolos validasi. Pendaftaran akan disimpan pada pertemuan berikutnya.')
         ->withInput();
 })->name('enrollments.preview');
+
+// ===== UAS 15 - Bagian 2: Registrasi Visitor (publik, tanpa login) =====
+Route::get('/daftar', [PublicRegistrationController::class, 'create'])->name('register.create');
+Route::post('/daftar', [PublicRegistrationController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('register.store');
+Route::get('/daftar/berhasil', [PublicRegistrationController::class, 'success'])->name('register.success');
